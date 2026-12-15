@@ -14,16 +14,17 @@ The numbers refresh once a second. A new temperature range has to hold for **six
 
 ## CPU usage
 
-On one PC, Atmos Temps used **88.8% less CPU time** than MasterCTRL while driving the same LCD. We ran each app for two minutes with live readings, the MasterCTRL editor closed, and both Process Lasso and its governor stopped.
+Compared with MasterCTRL's temperature screen on our test PC, Atmos Temps 0.2.3 used **88.8% less CPU time with Lakeside** and **99.5% less with Classic**. Classic shows just the two temperatures and stops the village renderer.
 
-| App and display | Average CPU | 95th percentile | Peak over one second |
-| --- | ---: | ---: | ---: |
-| **Atmos Temps 0.2.3** · Lakeside at 15 fps | **0.192%** | **0.331%** | **0.594%** |
-| Cooler Master MasterCTRL 1.5.2.244 · original temperature screen | 1.711% | 2.536% | 4.533% |
+| App and display | Average CPU | 95th percentile | Peak over one second | CPU reduction vs. MasterCTRL |
+| --- | ---: | ---: | ---: | ---: |
+| MasterCTRL 1.5.2.244 · temperature screen | 1.711% | 2.536% | 4.533% | — |
+| Atmos Temps · Lakeside at 15 fps | **0.192%** | 0.331% | 0.594% | **88.8%** |
+| Atmos Temps · Classic | **0.009%** | 0.065% | 0.131% | **99.5%** |
 
-These are percentages of the whole CPU, counting both Atmos Temps processes and all three MasterCTRL processes. Lakeside sent **1,800 frames with zero missed slots** during the measurement, including the change from snow to beach.
+Each two-minute run used live readings with Process Lasso and its governor stopped. We counted all app processes as a share of the whole CPU and calculated reductions from unrounded averages. Lakeside sent **1,800 frames with zero missed slots** during the measurement, including the change from snow to beach.
 
-The test PC had a Core Ultra 7 270K Plus and an RTX 5080. Intel integrated graphics drew the village. **Prefer performance cores** was enabled for this run and is off by default. The apps do different amounts of background work, so expect results to vary. [See the test method, process breakdown, raw samples and development benchmarks](docs/benchmarks.md).
+The test PC had a Core Ultra 7 270K Plus and an RTX 5080. Intel integrated graphics drew the village. **Prefer performance cores** was enabled for both Atmos Temps runs and is off by default. The apps do different amounts of background work, so expect results to vary. [See the test method, process breakdown, raw samples and development benchmarks](docs/benchmarks.md).
 
 ## Disclaimer
 
