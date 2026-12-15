@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <!-- Prerequisites remain under their publishers' control when this MSI is removed. -->
+  <Product Id="*" Name="Atmos Temps" Manufacturer="Atmos Temps" Language="1033"
+           Version="0.2.3" UpgradeCode="61D8B857-EED0-4C95-9C62-786DEB1DFF79">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" />
+    <MajorUpgrade Schedule="afterInstallInitialize" AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of Atmos Temps is already installed." />
+    <Media Id="1" Cabinet="Atmos.cab" EmbedCab="yes" CompressionLevel="mszip" />
+    <Icon Id="AtmosTemps.exe" SourceFile="files\AtmosTemps.exe" />
+    <Property Id="ARPPRODUCTICON" Value="AtmosTemps.exe" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="ARPNOREPAIR" Value="1" />
+    <!-- Let Restart Manager resolve file locks without relaunching the tray. -->
+    <Property Id="MSIDISABLERMRESTART" Value="1" />
+
+    <Property Id="INSTALLFOLDER" Secure="yes" />
+    <Property Id="CALLERSID" Secure="yes" />
+    <Property Id="DESKTOPSHORTCUT" Secure="yes" />
+    <Property Id="STARTUPTASK" Secure="yes" />
+    <Property Id="SAVEDFOLDER" Secure="yes">
+      <RegistrySearch Id="FindFolder" Root="HKLM" Key="Software\AtmosTemps\Standalone"
+                      Name="InstallFolder" Type="raw" Win64="yes" />
+    </Property>
+    <Property Id="SAVEDDESKTOP" Secure="yes">
+      <RegistrySearch Id="FindDesktop" Root="HKLM" Key="Software\AtmosTemps\Standalone"
+                      Name="DesktopShortcut" Type="raw" Win64="yes" />
+    </Property>
+    <Condition Message="Invalid startup or desktop shortcut option.">
+      (NOT STARTUPTASK OR STARTUPTASK = "0" OR STARTUPTASK = "1") AND
+      (NOT DESKTOPSHORTCUT OR DESKTOPSHORTCUT = "0" OR DESKTOPSHORTCUT = "1")
+    </Condition>
+
+    <!-- Maintenance, including Apps &amp; Features uninstall, must use the original
+         root. A new major version can explicitly select another destination. -->
+    <SetProperty Id="INSTALLFOLDER" Action="UseInstalledPath" Value="[SAVEDFOLDER]"
+                 After="AppSearch" Sequence="execute">SAVEDFOLDER AND (Installed OR NOT INSTALLFOLDER)</SetProperty>
+    <SetProperty Id="ARPINSTALLLOCATION" Value="[INSTALLFOLDER]" After="CostFinalize" Sequence="execute" />
+    <SetProperty Id="CALLERSID" Value="[UserSID]" Before="CostInitialize" Sequence="execute">NOT CALLERSID</SetProperty>
+    <SetProperty Id="STARTUPTASK" Value="1" Before="CostInitialize" Sequence="execute">NOT Installed AND NOT STARTUPTASK</SetProperty>
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramMenuFolder" />
+      <Directory Id="DesktopFolder" />
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLFOLDER" Name="Atmos Temps">
+          <Directory Id="AppNotices" Name="Licenses" />
+          <Directory Id="Lakeside" Name="Lakeside">
+            <Directory Id="SceneNotices" Name="Licenses" />
+            <Directory Id="Simulation" Name="Sim" />
+            <Directory Id="Canvas" Name="canvas" />
+          </Directory>
+          <Component Id="DesktopLink" Guid="90C8B66A-6632-4937-9928-E373BAE98CF4" Win64="yes" Transitive="yes">
+            <Condition>DESKTOPSHORTCUT = "1" OR (NOT DESKTOPSHORTCUT AND SAVEDDESKTOP)</Condition>
+            <Shortcut Id="DesktopShortcut" Name="Atmos Temps" Directory="DesktopFolder"
+                      Target="[#$(var.AppExe)]" WorkingDirectory="INSTALLFOLDER" Icon="AtmosTemps.exe" />
+            <RegistryValue Root="HKLM" Key="Software\AtmosTemps\Standalone" Name="DesktopShortcut"
+                           Type="string" Value="1" KeyPath="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+    </Directory>
+    <Feature Id="Main" Title="Atmos Temps" Level="1" Absent="disallow">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentRef Id="DesktopLink" />
+    </Feature>
+
+    <!-- The executable is always taken from the cached MSI, never from a
+         user-controlled path. Directory properties end in a backslash. The dot
+         before the closing quote keeps that backslash literal in argv. -->
+    <Binary Id="Lifecycle" SourceFile="..\setup\Lifecycle.exe" />
+    <CustomAction Id="StopPrevious" BinaryKey="Lifecycle" Return="ignore"
+                  ExeCommand='stop "[SAVEDFOLDER]." "[ProductCode]"' />
+    <CustomAction Id="StopLegacy" BinaryKey="Lifecycle" Return="ignore"
+                  ExeCommand='stop "[ProgramFiles64Folder]AtmosTemps Standalone\." "[ProductCode]"' />
+    <CustomAction Id="RestoreLifecycle" BinaryKey="Lifecycle" Execute="rollback" Impersonate="no" Return="check"
+                  ExeCommand='restore "[INSTALLFOLDER]." "[ProductCode]"' />
+    <CustomAction Id="PrepareLifecycle" BinaryKey="Lifecycle" Execute="deferred" Impersonate="no" Return="check"
+                  ExeCommand='prepare "[INSTALLFOLDER]." "[ProductCode]" "[REMOVE]"' />
+    <CustomAction Id="ApplyLifecycle" BinaryKey="Lifecycle" Execute="deferred" Impersonate="no" Return="check"
+                  ExeCommand='apply "[INSTALLFOLDER]." "[ProductCode]" "[CALLERSID]" "[STARTUPTASK]"' />
+    <CustomAction Id="CleanupLifecycle" BinaryKey="Lifecycle" Execute="commit" Impersonate="no" Return="check"
+                  ExeCommand='cleanup "[INSTALLFOLDER]." "[ProductCode]"' />
+    <InstallExecuteSequence>
+      <!-- Try before files are costed. On failure the deferred helper checks again
+           with service privileges before any installed file is removed. -->
+      <Custom Action="StopPrevious" Before="FileCost">SAVEDFOLDER AND (Installed OR WIX_UPGRADE_DETECTED)</Custom>
+      <Custom Action="StopLegacy" Before="FileCost">NOT SAVEDFOLDER AND WIX_UPGRADE_DETECTED</Custom>
+      <!-- Each side of a major upgrade has its own ProductCode and backup. A
+           repair without an explicit startup choice preserves the task. -->
+      <Custom Action="RestoreLifecycle" Before="PrepareLifecycle">REMOVE~="ALL" OR STARTUPTASK = "0" OR STARTUPTASK = "1"</Custom>
+      <Custom Action="PrepareLifecycle" Before="RemoveRegistryValues">REMOVE~="ALL" OR STARTUPTASK = "0" OR STARTUPTASK = "1"</Custom>
+      <Custom Action="ApplyLifecycle" After="WriteRegistryValues">NOT (REMOVE~="ALL") AND (STARTUPTASK = "0" OR STARTUPTASK = "1")</Custom>
+      <Custom Action="CleanupLifecycle" Before="InstallFinalize">REMOVE~="ALL" OR STARTUPTASK = "0" OR STARTUPTASK = "1"</Custom>
+    </InstallExecuteSequence>
+  </Product>
+</Wix>

@@ -1,0 +1,13 @@
+# Builds, third-party downloads, package staging and test screenshots
+/out/
+bin/
+obj/
+
+# Local editor and Windows state
+.vs/
+.idea/
+*.suo
+*.user
+*.log
+Thumbs.db
+Desktop.ini

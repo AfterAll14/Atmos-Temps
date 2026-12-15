@@ -1,0 +1,60 @@
+Atmos Temps  |  Lakeside
+Windows x64  •  Cooler Master Atmos II LCD  •  USB 2516:0222 MI_00
+
+Before starting
+  The app needs the x64 .NET 10 Desktop Runtime. CPU monitoring can
+  require the PawnIO driver and administrator access.
+  AtmosTemps-Setup-x64.exe can check both requirements and offer to
+  install missing components. The portable ZIP does not install drivers.
+  Setup suggests your computer name for the LCD, with spaces in place
+  of underscores. You can edit it before installing. Setup also lets
+  you choose a folder, a desktop shortcut, starting at
+  sign-in and opening the app when installation finishes. Sign-in
+  is checked by default. Clear that box to start the app manually.
+
+  Make sure your pump and fans are independently controlled before you
+  close any cooling software. Atmos Temps only updates the LCD.
+  The display must be free. MasterCTRL, its service and other copies of
+  Atmos Temps cannot use the panel at the same time.
+
+Getting started
+  1. Open Atmos Temps from the Start menu. For the portable
+     ZIP, extract all files to a trusted folder and open AtmosTemps.exe.
+  2. Approve the Windows administrator prompt for the sensors.
+  3. Right-click the green tray icon. Choose Show status to see your
+     CPU and GPU, the selected temperature sources and LCD connection.
+
+  Both temperatures must be available for the display to start.
+  Lakeside checks them once per second. The village runs at 15 fps
+  by default. The weather changes after six seconds in a new range.
+  Use Screen rotation if the panel is mounted at a different angle.
+  Lakeside acceleration lists compatible GPUs detected at launch and
+  a CPU only option. It does not change the temperature source.
+
+  Right-click the tray icon and choose PC name to preview and save
+  a different title for Lakeside. The name can be up to 32 characters.
+  Saving changes the LCD without renaming the computer or restarting
+  the village. Use computer name restores the suggested title.
+
+  Lakeside controls lets you simulate CPU and GPU temperatures from
+  10 to 130°C on the LCD without heating the hardware. Select
+  Return to live or close the controls to show actual readings.
+  Start at sign-in changes the same "Atmos Temps startup" task as
+  setup. Some custom folders require Windows approval at sign-in.
+  Exit Atmos Temps releases the LCD. Uninstalling the installed app
+  stops it and removes its shortcuts, sign-in task and empty app
+  folders. Other files and your display settings are preserved.
+
+Diagnostics
+  From PowerShell in the app folder, these commands leave the LCD alone.
+
+    dotnet .\AtmosTemps.dll --self-test
+    dotnet .\AtmosTemps.dll --check-sensors
+    dotnet .\AtmosTemps.dll --check-accelerators
+
+  Run the second command as administrator for CPU access. It prints three
+  pairs of readings and the sensor sources. A missing value is reported
+  as unavailable. No FanControl, HWiNFO or RTSS connection is needed.
+
+Third-party components
+  See Licenses and Lakeside\Licenses for notices and source information.

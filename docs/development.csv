@@ -1,0 +1,7 @@
+series,block,sensors,elapsed_s,tray_cpu_ms,renderer_cpu_ms,usb_frames,missed_slots
+development,1,Full,30.0135277,1390.625,1125,451,0
+development,2,NVML,30.0112078,390.625,859.375,450,0
+development,3,WDDM,30.013681,421.875,1093.75,451,0
+development,4,WDDM,30.0042364,781.25,1125,450,0
+development,5,NVML,30.0102569,234.375,921.875,450,0
+development,6,Full,30.0025419,984.375,1078.125,450,0
