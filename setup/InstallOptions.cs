@@ -27,11 +27,11 @@ internal sealed class InstallOptions
         Launch=launch;
     }
 
-    // Keep the name in the interactive user's profile, out of the MSI
-    // command line and installer logs. A pending restart is still success.
-    internal void SavePcNameIfInstalled(int exitCode,Action<string> save)
+    // Remember the name and acknowledgement only for a successful install.
+    // An MSI requesting or starting a restart has already succeeded.
+    internal static bool Installed(int exitCode)
     {
-        if(exitCode==0 || exitCode==3010 || exitCode==1641) save(PcName);
+        return exitCode==0 || exitCode==3010 || exitCode==1641;
     }
 
     // Older versions could leave the NVIDIA driver's empty log directory
@@ -98,7 +98,7 @@ internal sealed class InstallOptions
         string error=ValidateFolder(Folder);
         if(error!=null)throw new IOException(error);
         return "/i \""+msi+"\" /passive /norestart INSTALLFOLDER=\""+StartupTask.Folder(Folder)+
-            "\" DESKTOPSHORTCUT="+(DesktopShortcut?"1":"0")+" STARTUPTASK="+(Startup?"1":"0")+
+            "\" DISCLAIMERACK=1 DESKTOPSHORTCUT="+(DesktopShortcut?"1":"0")+" STARTUPTASK="+(Startup?"1":"0")+
             " CALLERSID=\""+StartupTask.User()+"\"";
     }
 

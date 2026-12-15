@@ -78,8 +78,13 @@ try{
         '</ComponentGroup></Fragment></Wix>'
     )
 }finally{$zip.Dispose()}
-foreach($item in 'AtmosTemps.exe','AtmosTemps.dll','AtmosTemps.runtimeconfig.json','Lakeside/node.exe'){
+foreach($item in 'AtmosTemps.exe','AtmosTemps.dll','AtmosTemps.runtimeconfig.json','Lakeside/node.exe','LICENSE.txt','DISCLAIMER.txt'){
     if(!$payload.Contains($item)){throw "Incomplete portable archive, missing $item."}
+}
+foreach($item in 'LICENSE.txt','DISCLAIMER.txt'){
+    if($payload[$item].Hash -cne (Get-FileHash -LiteralPath "$root\$item").Hash){
+        throw "The portable archive contains an outdated $item. Rebuild it before setup."
+    }
 }
 $xml | Set-Content -LiteralPath "$work\Files.wxs" -Encoding utf8NoBOM
 

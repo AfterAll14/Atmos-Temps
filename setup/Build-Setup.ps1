@@ -24,6 +24,8 @@ $payload='internal static class Payload { internal const string Sha512="'+$hash+
 [IO.File]::WriteAllText("$work\Payload.cs",$payload)
 $parameters=@('/nologo','/langversion:5','/optimize+','/warnaserror+','/platform:x64','/codepage:65001',
     "/win32manifest:$PSScriptRoot\Setup.manifest","/win32icon:$icon","/resource:$icon,App.ico",
+    "/resource:$root\LICENSE.txt,LICENSE.txt","/resource:$root\DISCLAIMER.txt,DISCLAIMER.txt",
+    "$root\src\App\ProjectNotice.cs",
     "$work\Payload.cs","$PSScriptRoot\InstallOptions.cs","$root\src\App\DisplayName.cs","$root\src\App\StartupTask.cs",
     "$PSScriptRoot\DesktopRuntime.cs","$PSScriptRoot\PawnDriver.cs",
     "$PSScriptRoot\Authenticode.cs","$PSScriptRoot\Check.cs","$PSScriptRoot\Packages.cs","$PSScriptRoot\SetupWindow.cs")

@@ -17,8 +17,8 @@ internal static class SetupTests
     {
         using(var window=new SetupWindow(runtime,driver))
         {
-            Require(window.CanInstall==runnable && window.OffersDesktop==offerDesktop &&
-                    window.OffersPawn==offerDriver,"Unexpected choices for "+tag);
+            Require(!window.CanInstall && !window.OffersDesktop && !window.OffersPawn,
+                    "Setup must require acknowledgement before offering installations");
             window.ShowInTaskbar=false;
             window.StartPosition=FormStartPosition.Manual;
             window.Location=new Point(-32000,-32000);
@@ -26,8 +26,23 @@ internal static class SetupTests
             window.Show();
             Application.DoEvents();
             Require(window.Text=="Atmos Temps Setup","Incorrect product title");
-            Snapshot(window,tag);
             var primary=(Button)window.Controls.Find("Primary",true)[0];
+            var check=(CheckBox)window.Controls.Find("Acknowledge",true)[0];
+            var text=(TextBox)window.Controls.Find("Disclaimer",true)[0];
+            Require(check.Visible && !check.Checked && !primary.Enabled && text.Visible &&
+                    text.ReadOnly && text.Text==ProjectNotice.Disclaimer,"Disclaimer missing or pre-accepted");
+            primary.PerformClick();
+            Require(check.Visible && !window.CanInstall,"Unchecked disclaimer was bypassed");
+            if(tag=="ready")Snapshot(window,"disclaimer");
+            check.Checked=true;
+            Require(window.CanInstall,"Cannot proceed after acknowledging");
+            check.Checked=false;
+            Require(!window.CanInstall,"Clearing acknowledgement did not disable Continue");
+            check.Checked=true;
+            primary.PerformClick();
+            Require(!check.Visible && window.CanInstall==runnable && window.OffersDesktop==offerDesktop &&
+                    window.OffersPawn==offerDriver,"Unexpected choices for "+tag);
+            Snapshot(window,tag);
             var folder=(TextBox)window.Controls.Find("Folder",true)[0];
             var pcName=(TextBox)window.Controls.Find("PcName",true)[0];
             Require(primary.Text=="Continue" && !folder.Visible && !pcName.Visible,"Options shown before system check");
@@ -46,7 +61,7 @@ internal static class SetupTests
             string local=Path.Combine(Path.GetTempPath(),"Atmos Temps Test "+Guid.NewGuid().ToString("N"));
             var alternate=new InstallOptions(local+@"\",defaults.PcName,false,true,true);
             string args=alternate.InstallerArguments(@"C:\Setup file.msi");
-            Require(args.Contains("INSTALLFOLDER=\""+local+"\"") &&
+            Require(args.Contains("INSTALLFOLDER=\""+local+"\"") && args.Contains(" DISCLAIMERACK=1 ") &&
                     args.Contains("DESKTOPSHORTCUT=0 STARTUPTASK=1") &&
                     args.Contains(StartupTask.User()),"Setup did not pass the selected folder and sign-in choice");
             foreach(var invalid in new[]{@"relative",@"C:\",@"\\remote\test",@"C:\Windows\System32",local+"\" BAD=1",local+@"\..\other"})
@@ -81,10 +96,8 @@ internal static class SetupTests
             Require(LcdName.Read()==defaults.PcName,"Editing the PC name wrote a preference before installation");
             foreach(int code in new[]{1602,1223,1603,0,3010,1641})
             {
-                string saved=null;
-                custom.SavePcNameIfInstalled(code,value=>saved=value);
-                Require(saved==((code==0 || code==3010 || code==1641)?displayName:null),
-                        "Unexpected PC name save behavior for exit code "+code);
+                Require(InstallOptions.Installed(code)==(code==0 || code==3010 || code==1641),
+                        "Unexpected PC name and acknowledgement save behavior for exit code "+code);
             }
             Require(custom.InstallerArguments(@"C:\Setup file.msi").Contains("STARTUPTASK=0"),
                     "The user must be able to opt out of start at sign-in");
@@ -197,10 +210,14 @@ internal static class SetupTests
             Require(Check.Result(1602,true,true).Contains("cancelled"),"Cancel not detected");
             Require(Check.Result(3010,false,true).Contains("restart"),"Restart not detected");
             Require(Check.Result(1603,true,true)!=null,"MSI failure not detected");
-            Console.WriteLine("Presence, missing files, setup choices, LCD name, cancel, failure and restart checks passed.");
+            Console.WriteLine("Disclaimer, prerequisites, setup choices, LCD name, cancel, failure and restart checks passed.");
             Console.WriteLine("Local .NET Desktop x64 "+(DesktopRuntime.Detect()??"absent")+
                 " / PawnIO "+(new Check(PawnDriver.Detect).Version??"unavailable"));
             var setup=Assembly.LoadFile(Path.GetFullPath(args[0]));
+            foreach(var name in new[]{"LICENSE.txt","DISCLAIMER.txt"})
+            using(var reader=new StreamReader(setup.GetManifestResourceStream(name)))
+                Require(reader.ReadToEnd()==File.ReadAllText(Path.Combine("..","portable",name)),
+                        "Setup and portable package differ for "+name);
             foreach(var reference in setup.GetReferencedAssemblies())
                 Require(reference.Version.Major==4,"Setup needs a non-Framework assembly");
             using(var source=setup.GetManifestResourceStream(Package.App.FileName))

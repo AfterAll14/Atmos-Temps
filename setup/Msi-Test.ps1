@@ -18,7 +18,7 @@ function Export-MsiStream([string]$query,[string]$dest){
 $db=[Microsoft.Deployment.WindowsInstaller.Database]::new("$Work\AtmosTemps.msi",[Microsoft.Deployment.WindowsInstaller.DatabaseOpenMode]::ReadOnly)
 try{
     if($db.SummaryInfo.Template -ne 'x64;1033' -or $db.ExecutePropertyQuery('ALLUSERS') -ne '1' -or
-       $db.ExecutePropertyQuery('ProductName') -cne 'Atmos Temps' -or $db.ExecutePropertyQuery('ProductVersion') -ne '0.2.3' -or
+       $db.ExecutePropertyQuery('ProductName') -cne 'Atmos Temps' -or $db.ExecutePropertyQuery('ProductVersion') -ne '0.2.4' -or
        $db.ExecutePropertyQuery('MSIRESTARTMANAGERCONTROL') -or
        $db.ExecutePropertyQuery('UpgradeCode') -ne '{61D8B857-EED0-4C95-9C62-786DEB1DFF79}' -or
        $db.ExecuteStringQuery('SELECT `ActionProperty` FROM `Upgrade`').Count -ne 2){
@@ -32,7 +32,10 @@ try{
         if($table -notin $allowed){throw "Unexpected MSI table $table."}
     }
     $secure=$db.ExecutePropertyQuery('SecureCustomProperties').Split(';')
-    foreach($prop in 'INSTALLFOLDER','CALLERSID','DESKTOPSHORTCUT','STARTUPTASK','SAVEDFOLDER','SAVEDDESKTOP'){
+    if($db.ExecuteStringQuery('SELECT `Condition` FROM `LaunchCondition`') -notcontains 'Installed OR DISCLAIMERACK = "1"'){
+        throw 'Missing disclaimer acknowledgement condition.'
+    }
+    foreach($prop in 'INSTALLFOLDER','CALLERSID','DESKTOPSHORTCUT','STARTUPTASK','SAVEDFOLDER','SAVEDDESKTOP','DISCLAIMERACK'){
         if($prop -cnotin $secure){throw "MSI server will not receive $prop."}
     }
     $appId=$Payload['AtmosTemps.exe'].Id

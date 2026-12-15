@@ -11,7 +11,7 @@ using Atmos;
 [assembly:DefaultDllImportSearchPaths(DllImportSearchPath.System32 | DllImportSearchPath.AssemblyDirectory)]
 [assembly:System.Reflection.AssemblyTitle("Atmos Temps")]
 [assembly:System.Reflection.AssemblyProduct("Atmos Temps")]
-[assembly:System.Reflection.AssemblyVersion("0.2.3.0")]
+[assembly:System.Reflection.AssemblyVersion("0.2.4.0")]
 namespace AtmosTemps;
 
 internal static class Program
@@ -30,7 +30,11 @@ internal static class Program
         try
         {
             if(args is ["--check-accelerators"]){LakesideRenderer.CheckAccelerators();return 0;}
-            if(args is ["--check-sensors"])return CheckSensors();
+            if(args is ["--check-sensors"])
+            {
+                if(!FirstRun.EnsureAcknowledged(diagnostic:true))return 1;
+                return CheckSensors();
+            }
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             if(args is ["--self-test"])
@@ -49,6 +53,9 @@ internal static class Program
                 active.Dispose();
                 return 0;
             }
+            // The normal launch, elevated child and sign-in task all check
+            // the current account before starting hardware monitoring.
+            if(!FirstRun.EnsureAcknowledged(diagnostic:false))return 1;
             if(Guard.Running("AtmosCombined") || Guard.Running("AtmosTray"))
                 throw new IOException("Exit the other Atmos Temps app in the system tray before starting this version.");
             Guard.CheckProcesses();

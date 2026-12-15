@@ -9,9 +9,9 @@ using System.Windows.Forms;
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 [assembly: AssemblyTitle("Atmos Temps Setup")]
 [assembly: AssemblyProduct("Atmos Temps")]
-[assembly: AssemblyVersion("0.2.3.0")]
-[assembly: AssemblyFileVersion("0.2.3.0")]
-[assembly: AssemblyInformationalVersion("0.2.3")]
+[assembly: AssemblyVersion("0.2.4.0")]
+[assembly: AssemblyFileVersion("0.2.4.0")]
+[assembly: AssemblyInformationalVersion("0.2.4")]
 
 internal sealed class SetupWindow : Form
 {
@@ -22,6 +22,7 @@ internal sealed class SetupWindow : Form
     private readonly Label stage, runtimeStatus, driverStatus, note, outcome, explanation;
     private readonly Button desktop, pawn, secondary, close, install;
     private readonly Panel checks, settings, result;
+    private readonly NoticePanel notice;
     private readonly TextBox folder,pcName;
     private readonly Label nameHint;
     private readonly CheckBox shortcut, startup, launch;
@@ -30,7 +31,7 @@ internal sealed class SetupWindow : Form
     private Check runtime, driver;
     private CancellationTokenSource task;
     private bool installing;
-    private enum Page { Check, Options, Complete }
+    private enum Page { Notice, Check, Options, Complete }
     private Page page;
 
     private int Px(int value) { return (int)Math.Round(dpi*value); }
@@ -93,11 +94,14 @@ internal sealed class SetupWindow : Form
             Place(new PictureBox {Image=mark.ToBitmap(),SizeMode=PictureBoxSizeMode.Zoom,
                 BackColor=Header},26,20,52,52);
         Caption("Atmos Temps",25,Color.White,true,94,12,310,38).BackColor=Header;
-        Caption("Version 0.2.3  ·  Windows x64",14,Color.FromArgb(161,224,220),false,96,48,340,26).BackColor=Header;
+        Caption("Version 0.2.4  ·  Windows x64",14,Color.FromArgb(161,224,220),false,96,48,340,26).BackColor=Header;
         stage=Caption("",14,Color.White,false,448,30,134,32);
         stage.BackColor=Header;
         stage.TextAlign=ContentAlignment.MiddleRight;
 
+        notice=Place(new NoticePanel(dpi,delegate(bool accepted) {
+            if(page==Page.Notice) EnablePrimary(accepted);
+        }),0,92,610,290);
         checks=Place(new Panel(),0,92,610,231);
         Caption("System check",20,Ink,true,26,15,550,31,checks);
         Caption("Setup checks for the desktop runtime and CPU sensor driver.",14,Muted,false,27,48,568,24,checks);
@@ -161,25 +165,33 @@ internal sealed class SetupWindow : Form
         pawn.Click+=delegate { Start(Package.Pawn); };
         install.Click+=delegate {
             if(page==Page.Complete) Close();
+            else if(page==Page.Notice) {
+                if(!notice.Acknowledged) return;
+                Scan();
+                ShowPage(Page.Check);
+            }
             else if(page==Page.Check) ShowPage(Page.Options);
             else Start(Package.App);
         };
-        Scan();
-        ShowPage(Page.Check);
+        ShowPage(Page.Notice);
         ResumeLayout();
     }
 
     private void ShowPage(Page next)
     {
         page=next;
+        notice.Visible=page==Page.Notice;
+        note.Visible=page!=Page.Notice;
         checks.Visible=page==Page.Check;
         settings.Visible=page==Page.Options;
         result.Visible=page==Page.Complete;
-        stage.Text=page==Page.Complete?"":page==Page.Check?"Step 1 of 2":"Step 2 of 2";
-        secondary.Visible=close.Visible=page!=Page.Complete;
+        stage.Text=page==Page.Complete?"":"Step "+((int)page+1)+" of 3";
+        close.Visible=page!=Page.Complete;
+        secondary.Visible=page==Page.Check || page==Page.Options;
         secondary.Text=page==Page.Check?"Check again":"Back";
-        install.Text=page==Page.Check?"Continue":page==Page.Options?"Install Atmos Temps":"Finish";
-        if(page==Page.Options) UpdateOptions();
+        install.Text=page==Page.Complete?"Finish":page==Page.Options?"Install Atmos Temps":"Continue";
+        if(page==Page.Notice) EnablePrimary(notice.Acknowledged);
+        else if(page==Page.Options) UpdateOptions();
         else EnablePrimary(page==Page.Complete || runtime.Ready);
     }
 
@@ -231,8 +243,8 @@ internal sealed class SetupWindow : Form
     }
 
     internal bool CanInstall { get { return install.Enabled; } }
-    internal bool OffersDesktop { get { return desktop.Enabled; } }
-    internal bool OffersPawn { get { return pawn.Enabled; } }
+    internal bool OffersDesktop { get { return page==Page.Check && desktop.Enabled; } }
+    internal bool OffersPawn { get { return page==Page.Check && pawn.Enabled; } }
     internal InstallOptions SelectedOptions()
     {
         return new InstallOptions(folder.Text.Trim(),pcName.Text,shortcut.Checked,startup.Checked,launch.Checked);
@@ -240,6 +252,7 @@ internal sealed class SetupWindow : Form
 
     private bool Confirm(Package target)
     {
+        if(!notice.Acknowledged || (target==Package.App?page!=Page.Options:page!=Page.Check))return false;
         Scan(); // Another installer may have finished since the last scan.
         if(target==Package.App)
         {
@@ -297,9 +310,15 @@ internal sealed class SetupWindow : Form
             close.Enabled=secondary.Enabled=settings.Enabled=true;
         }
         Scan();
-        if(app && error==null)
+        if(app && error==null && InstallOptions.Installed(exit))
         {
-            try { options.SavePcNameIfInstalled(exit,LcdName.Save); }
+            try { ProjectNotice.Remember(false); }
+            catch(Exception ex)
+            {
+                MessageBox.Show(this,"Setup could not save your acknowledgement. You may see the disclaimer again at launch.\n\n"+ex.Message,
+                    "Atmos Temps",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+            }
+            try { LcdName.Save(options.PcName); }
             catch(Exception ex)
             {
                 MessageBox.Show(this,"Atmos Temps is installed, but setup could not save the PC name. "+

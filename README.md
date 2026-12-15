@@ -2,7 +2,7 @@
 
 [**Download Atmos Temps Setup for Windows x64**](https://github.com/AfterAll14/Atmos-Temps/releases/latest/download/AtmosTemps-Setup-x64.exe) · [Portable ZIP](https://github.com/AfterAll14/Atmos-Temps/releases/latest/download/AtmosTemps-Windows-x64.zip) · [Release notes and SHA-256 checksums](https://github.com/AfterAll14/Atmos-Temps/releases/latest)
 
-Atmos Temps puts live CPU and GPU temperatures on the **Cooler Master MasterLiquid Atmos II LCD**. It runs in the Windows tray and reads the sensors directly. You can use it without MasterCTRL, HWiNFO, FanControl or RTSS.
+Atmos Temps is an [MIT-licensed](LICENSE.txt) Windows tray app for the **Cooler Master MasterLiquid Atmos II LCD**. It reads CPU and GPU temperatures directly. You can use it without MasterCTRL, HWiNFO, FanControl or RTSS.
 
 On the **Lakeside** face, the hotter chip sets the weather. When the lake thaws, the skaters head home and swimmers take their place. At 75°C the fire crew rolls in. For a quieter display, choose **Classic** for just the two temperatures.
 
@@ -25,21 +25,33 @@ These are percentages of the whole CPU, counting both Atmos Temps processes and 
 
 The test PC had a Core Ultra 7 270K Plus and an RTX 5080. Intel integrated graphics drew the village. **Prefer performance cores** was enabled for this run and is off by default. The apps do different amounts of background work, so expect results to vary. [See the test method, process breakdown, raw samples and development benchmarks](docs/benchmarks.md).
 
+## Disclaimer
+
+Atmos Temps is an independent, non-commercial community project. It is not affiliated with or endorsed by Cooler Master.
+
+Atmos Temps monitors temperatures and updates the LCD. It does not control cooling or provide thermal protection. Before closing MasterCTRL, make sure your pump and fans operate independently.
+
+Use this software at your own risk. It is provided as is, without warranties or guarantees. To the fullest extent permitted by law, the authors and contributors disclaim liability for hardware damage, data loss, system instability, overheating or any other loss arising from installation or use.
+
+Both downloads include the [disclaimer](DISCLAIMER.txt) and the [MIT license](LICENSE.txt). Third-party components keep their own licenses.
+
 ## Before you install
 
 - **Check the display.** This release targets Windows x64 and the Atmos II LCD with USB ID `2516:0222`, interface `MI_00`. Other panels are untested.
-- **Check cooling first.** Atmos Temps controls only the LCD. Before closing MasterCTRL, make sure the motherboard or a separate controller already manages the pump and fans.
 - **Free the LCD.** Only one program can use it at a time. Exit MasterCTRL and stop its service if it still holds the panel. The tray app checks for conflicts.
 - **Check the prerequisites.** The app requires the x64 .NET 10 Desktop Runtime and requests administrator access for sensors. CPU monitoring may also need the PawnIO driver. Hardware and driver support vary.
 
 ## Installation
 
 1. Run **AtmosTemps-Setup-x64.exe**. This release is unsigned. You can compare the output of `Get-FileHash .\AtmosTemps-Setup-x64.exe -Algorithm SHA256` with `SHA256SUMS.txt` on the [release page](https://github.com/AfterAll14/Atmos-Temps/releases/latest).
-2. Setup checks for .NET and PawnIO and offers to download and verify missing prerequisites. Choose the install folder and the name shown on the LCD. The suggested name comes from Windows. Editing it changes only the display.
-3. Choose whether to create a desktop shortcut, start at sign-in and open the app when setup finishes. All three are selected by default.
-4. Right-click the green tray icon and choose **Show status** to check the sensor sources, rendering device and LCD connection. The panel waits for both temperatures before it starts.
+2. Read the disclaimer, tick **I have read and understand the disclaimer** and choose **Continue**. Setup then checks for .NET and PawnIO and offers to download and verify missing prerequisites.
+3. Choose the install folder and the name shown on the LCD. The suggested name comes from Windows. Editing it changes only the display.
+4. Choose whether to create a desktop shortcut, start at sign-in and open the app when setup finishes. All three are selected by default.
+5. Right-click the green tray icon and choose **Show status** to check the sensor sources, rendering device and LCD connection. The panel waits for both temperatures before it starts.
 
 **Portable version.** Extract the entire ZIP into a trusted folder and run `AtmosTemps.exe`. The ZIP includes the renderer and sensor library. Install missing prerequisites separately.
+
+On first launch, the portable app asks you to acknowledge the disclaimer before requesting administrator access. Cancel closes the app without saving an acknowledgement. Windows remembers your choice locally for that user and disclaimer version. Installed and portable copies keep separate records. Successful setup covers the installed app for the same account.
 
 ## Tray controls
 
@@ -77,7 +89,7 @@ pwsh -NoProfile -File .\Build.ps1
 pwsh -NoProfile -File .\tests\Run.ps1
 ```
 
-To build this specific release, run `git switch --detach v0.2.3` in the checkout before running the build. The first build downloads pinned tools and dependencies. It uses PowerShell's C# compiler and bundles its own Node.js runtime. You can build and run the off-screen tests without a separate .NET SDK, system Node.js installation, live sensors or an attached cooler.
+To build this specific release, run `git switch --detach v0.2.4` in the checkout before running the build. The first build downloads pinned tools and dependencies. It uses PowerShell's C# compiler and bundles its own Node.js runtime. You can build and run the off-screen tests without a separate .NET SDK, system Node.js installation, live sensors or an attached cooler.
 
 | Output | Purpose |
 | --- | --- |
@@ -103,5 +115,9 @@ The build checks the renderer, embedded package, installer choices and uninstall
 | [build](build) | Dependency pins, compilation and packaging helpers |
 | [tests](tests) | Hardware-independent fixtures and local rendering checks |
 | [assets](assets) | App icon artwork and Lakeside previews |
+
+## License
+
+Copyright © 2026 AfterAll14. The original Atmos Temps project is available under the [MIT License](LICENSE.txt). Keep the copyright and license notice with copies or substantial portions of the software.
 
 The distribution includes third-party license notices and source links in `Licenses/` and `Lakeside/Licenses/`. The [dependency list](build/packages.txt) and [renderer downloads](build/Fetch-RendererTools.ps1) identify the pinned inputs.

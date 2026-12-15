@@ -6,6 +6,8 @@ param([string]$App = "$PSScriptRoot\..\out\portable")
 $ErrorActionPreference = 'Stop'
 $appPath = (Resolve-Path -LiteralPath $App).Path
 $results = [IO.Directory]::CreateDirectory("$PSScriptRoot\..\out\test-results").FullName
+& "$PSHOME\pwsh.exe" -NoProfile -File "$PSScriptRoot\Test-Disclaimer.ps1" -App $appPath -PreviewFolder $results
+if($LASTEXITCODE){throw 'First-launch disclaimer checks failed.'}
 foreach ($file in 'Test-TemperatureSource.ps1','Test-RenderChoices.ps1') {
     & "$PSHOME\pwsh.exe" -NoProfile -File "$PSScriptRoot\$file"
     if ($LASTEXITCODE) { throw "$file failed." }

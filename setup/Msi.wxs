@@ -2,7 +2,7 @@
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
   <!-- Prerequisites remain under their publishers' control when this MSI is removed. -->
   <Product Id="*" Name="Atmos Temps" Manufacturer="Atmos Temps" Language="1033"
-           Version="0.2.3" UpgradeCode="61D8B857-EED0-4C95-9C62-786DEB1DFF79">
+           Version="0.2.4" UpgradeCode="61D8B857-EED0-4C95-9C62-786DEB1DFF79">
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" />
     <MajorUpgrade Schedule="afterInstallInitialize" AllowSameVersionUpgrades="yes"
                   DowngradeErrorMessage="A newer version of Atmos Temps is already installed." />
@@ -18,6 +18,10 @@
     <Property Id="CALLERSID" Secure="yes" />
     <Property Id="DESKTOPSHORTCUT" Secure="yes" />
     <Property Id="STARTUPTASK" Secure="yes" />
+    <Property Id="DISCLAIMERACK" Secure="yes" />
+    <Condition Message="Please run Atmos Temps Setup and acknowledge the disclaimer before installing.">
+      Installed OR DISCLAIMERACK = "1"
+    </Condition>
     <Property Id="SAVEDFOLDER" Secure="yes">
       <RegistrySearch Id="FindFolder" Root="HKLM" Key="Software\AtmosTemps\Standalone"
                       Name="InstallFolder" Type="raw" Win64="yes" />

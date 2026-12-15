@@ -42,9 +42,18 @@ $trees = [Microsoft.CodeAnalysis.SyntaxTree[]]@(
 $options = [Microsoft.CodeAnalysis.CSharp.CSharpCompilationOptions]::new([Microsoft.CodeAnalysis.OutputKind]::ConsoleApplication)
 $options = $options.WithOptimizationLevel([Microsoft.CodeAnalysis.OptimizationLevel]::Release).WithAllowUnsafe($true)
 $compile = [Microsoft.CodeAnalysis.CSharp.CSharpCompilation]::Create('AtmosTemps',$trees,$refs,$options)
+# Ship the same notice in the binary and as a plain file. A modified or missing
+# sidecar must not change what a user acknowledges on first launch.
+$notices = [Microsoft.CodeAnalysis.ResourceDescription[]]@(
+    foreach ($name in 'LICENSE.txt','DISCLAIMER.txt') {
+        $path = Join-Path $root $name
+        $open = [Func[IO.Stream]]{ [IO.File]::OpenRead($path) }.GetNewClosure()
+        [Microsoft.CodeAnalysis.ResourceDescription]::new($name,$open,$false)
+    }
+)
 $stream = [IO.MemoryStream]::new()
 try {
-    $result = $compile.Emit($stream)
+    $result = $compile.Emit($stream,$null,$null,$null,$notices)
     foreach ($d in $result.Diagnostics) { if ($d.Severity -in 'Warning','Error') { $d.ToString() } }
     if (!$result.Success) { throw 'Atmos Temps compilation failed.' }
     [IO.File]::WriteAllBytes("$out\AtmosTemps.dll",$stream.ToArray())

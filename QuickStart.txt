@@ -2,6 +2,12 @@ Atmos Temps  |  Lakeside
 Windows x64  •  Cooler Master Atmos II LCD  •  USB 2516:0222 MI_00
 
 Before starting
+  See LICENSE.txt for the MIT license and DISCLAIMER.txt for the
+  hardware and liability notice. Third-party licenses remain separate.
+  Setup requires acknowledgement before you can install anything.
+  The portable version asks on first launch. Cancel exits without
+  saving your acknowledgement or opening the LCD.
+
   The app needs the x64 .NET 10 Desktop Runtime. CPU monitoring can
   require the PawnIO driver and administrator access.
   AtmosTemps-Setup-x64.exe can check both requirements and offer to
@@ -20,7 +26,10 @@ Before starting
 Getting started
   1. Open Atmos Temps from the Start menu. For the portable
      ZIP, extract all files to a trusted folder and open AtmosTemps.exe.
-  2. Approve the Windows administrator prompt for the sensors.
+  2. Review the disclaimer if prompted, then approve the Windows
+     administrator prompt for the sensors. Each Windows account
+     acknowledges the current notice once per distribution. Setup
+     records this for the installed copy after successful installation.
   3. Right-click the green tray icon. Choose Show status to see your
      CPU and GPU, the selected temperature sources and LCD connection.
 
@@ -52,6 +61,7 @@ Diagnostics
     dotnet .\AtmosTemps.dll --check-sensors
     dotnet .\AtmosTemps.dll --check-accelerators
 
+  Review the disclaimer in setup or the app before checking sensors.
   Run the second command as administrator for CPU access. It prints three
   pairs of readings and the sensor sources. A missing value is reported
   as unavailable. No FanControl, HWiNFO or RTSS connection is needed.

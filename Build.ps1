@@ -14,7 +14,11 @@ $portable=Join-Path $out 'portable'
 & "$PSScriptRoot\build\Build-Notices.ps1"
 & "$PSScriptRoot\build\Build-Renderer.ps1"
 Copy-Item -LiteralPath "$PSScriptRoot\QuickStart.txt" -Destination "$portable\README.txt" -Force
+foreach($name in 'LICENSE.txt','DISCLAIMER.txt'){
+    Copy-Item -LiteralPath "$PSScriptRoot\$name" -Destination "$portable\$name" -Force
+}
 $files=@(
+    'LICENSE.txt','DISCLAIMER.txt',
     'README.txt','AtmosTemps.exe','AtmosTemps.dll','AtmosTemps.runtimeconfig.json',
     'LibreHardwareMonitorLib.dll','BlackSharp.Core.dll','DiskInfoToolkit.dll','HidSharp.dll',
     'libMonoPosixHelper.dll','Mono.Posix.NETStandard.dll','MonoPosixHelper.dll','RAMSPDToolkit-NDD.dll',
