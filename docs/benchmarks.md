@@ -4,7 +4,7 @@
 
 ## Two minutes per display mode on one Atmos II LCD
 
-On 15 December 2026, we tested MasterCTRL's temperature screen and both Atmos Temps 0.2.3 faces separately on the same PC and physical LCD. We confirmed on the panel that the live readings updated in all three runs.
+On 15 December 2026, we tested MasterCTRL's temperature screen and both Atmos Temps 0.2.3 faces separately on the same PC and physical LCD. We confirmed on the panel that the live readings updated in all three runs. Version 0.2.4 uses the same sensor polling, rendering and LCD communication code as the tested build.
 
 | Application | Mean CPU | Median | 95th percentile | Peak | CPU reduction vs. MasterCTRL |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -31,7 +31,7 @@ Lakeside sent 1,800 frames (15.00 fps). Its weather changed from snow to beach a
 
 - **PC** — Windows 11 Home x64, build 26300, Intel Core Ultra 7 270K Plus (24 logical processors), Intel Graphics and NVIDIA GeForce RTX 5080.
 - **MasterCTRL 1.5.2.244** — Started the Cooler Master service with the editor closed. After the agent appeared, we allowed 14 seconds for startup. We included every process running from the MasterCTRL installation folder. All three ran at normal priority with all 24 logical processors available. We checked the process list every ten seconds.
-- **Lakeside** — Extracted the [0.2.3 release ZIP](https://github.com/AfterAll14/Atmos-Temps/releases/download/v0.2.3/AtmosTemps-Windows-x64.zip) and ran it without installation. We checked the CPU package and NVIDIA NVML readings, then let Lakeside send 93 frames before sampling. The Intel integrated GPU rendered at a target of 15 fps while the app monitored the RTX 5080. Temperature polling ran at 1 Hz. The controls stayed in live mode.
+- **Lakeside** — We ran the portable build of Atmos Temps 0.2.3 without installation. We checked the CPU package and NVIDIA NVML readings, then let Lakeside send 93 frames before sampling. The Intel integrated GPU rendered at a target of 15 fps while the app monitored the RTX 5080. Temperature polling ran at 1 Hz. The controls stayed in live mode.
 - **Classic** — Used the installed app, whose application DLL matched the 0.2.3 release. We selected Classic and confirmed that the renderer had exited. Only the tray process remained. It continued polling temperatures once per second and [redrew the display](../src/Display/FrameStream.cs) when the readings changed.
 - **Scheduling** — Process Lasso and its governor were stopped for all three tests. We checked every ten seconds. Both Atmos Temps runs used the saved **Prefer performance cores** option. This is a Windows scheduling hint. It does not set affinity. A fresh installation defaults to Windows scheduling with the hint off.
 
